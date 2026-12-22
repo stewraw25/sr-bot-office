@@ -271,5 +271,26 @@
     "emoji": "⭐",
     "team": "buzz",
     "role": "Role TBC"
+  },
+  {
+    "id": "morgans-pa-jarvis",
+    "name": "Morgans PA (Jarvis)",
+    "emoji": "🛠️",
+    "team": "grok",
+    "role": "Morgan's assistant"
+  },
+  {
+    "id": "bot-improver",
+    "name": "Bot Improver",
+    "emoji": "🔧",
+    "team": "grok",
+    "role": "Bot performance checks"
+  },
+  {
+    "id": "trip-planning-party-bot",
+    "name": "Trip Planning Party Bot",
+    "emoji": "🧳",
+    "team": "grok",
+    "role": "Trip planning"
   }
 ]

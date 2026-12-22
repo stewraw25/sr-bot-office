@@ -34,6 +34,7 @@ const DEPT = {
   kelvin: 'lead',
   sre: 'web', srs: 'web', src: 'web', reload: 'web', 'website-seo': 'web', 'seo-aeo': 'web',
   'stews-pa': 'office', eden: 'office', grace: 'office',
+  'morgans-pa-jarvis': 'office', 'trip-planning-party-bot': 'office', 'bot-improver': 'office',
   phoenix: 'jobs', amber: 'jobs', vera: 'jobs',
   'sr-job-agent': 'jobs', 'sr-notes-agent': 'jobs', 'sr-eicr-agent': 'jobs',
   'sr-invoice-agent': 'jobs', 'sr-billing-checker': 'jobs', 'sr-planner-agent': 'jobs',
@@ -1652,6 +1653,12 @@ function syncBubbles(now) {
   });
 }
 
+// Feed names that differ from the desk ids in data/bots.json.
+const LIVE_ALIAS = new Map([
+  ['vat-tax-desk', 'vat-desk'],
+  ['bs-7671', '18th-edition']
+]);
+
 const LIVE_STATE = new Set(['working', 'idle', 'waiting_user', 'error', 'done', 'collaborating', 'offline']);
 
 function matchBot(name) {
@@ -1664,6 +1671,7 @@ function matchBot(name) {
   for (const bot of agents) {
     if (bot.name.toLowerCase() === lower) return bot;
   }
+  if (LIVE_ALIAS.has(slug)) return byId.get(LIVE_ALIAS.get(slug)) || null;
   return null;
 }
 

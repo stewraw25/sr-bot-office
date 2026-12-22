@@ -1,12 +1,25 @@
 /* Optional live channel for SR Bot Office.
    The topic is read from the page hash and is never written down here.
-   The page then follows https://ntfy.sh/<topic> (12h JSON backfill, then SSE).
+   The page then follows the SR Bot Office relay, <relay>/<topic> (12h JSON
+   backfill, then SSE). The relay speaks the same API as ntfy.sh. An optional
+   ?server=https://host[:port] query picks another ntfy-compatible host.
    The message shapes match the feed Stewart's bots already post:
    status lines, plus roster / looks / groups / usage notes.
    Those notes are accepted so a mixed channel does not look broken.
    Desks, colours, and teams stay the ones in data/bots.json. */
 const TOPIC = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_LINE = 4096;
+
+const DEFAULT_SERVER = 'https://bot-office-relay.srelectrical.workers.dev';
+
+/** Relay host: ?server=https://... if it is a plain https origin, else the default. */
+export function serverFromLocation(loc = location) {
+  let value = '';
+  try { value = new URLSearchParams(loc.search || '').get('server') || ''; } catch { /* ignore */ }
+  value = value.trim().replace(/\/+$/, '');
+  if (/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(value)) return value;
+  return DEFAULT_SERVER;
+}
 
 export function topicFromLocation(loc = location) {
   let text = String(loc.hash || '').replace(/^#/, '');
@@ -16,10 +29,10 @@ export function topicFromLocation(loc = location) {
   return text;
 }
 
-/** Follow one ntfy.sh topic. `onRecord(record, isoTime)` for each status line.
+/** Follow one relay topic. `onRecord(record, isoTime)` for each status line.
  *  `onFeed(ok)` when the channel can or cannot be read. Never logs the topic. */
 export function startLive(topic, { onRecord, onFeed }) {
-  const base = 'https://ntfy.sh/' + encodeURIComponent(topic);
+  const base = serverFromLocation() + '/' + encodeURIComponent(topic);
   const seen = new Set();
   let lastId = null;
   let es = null;
